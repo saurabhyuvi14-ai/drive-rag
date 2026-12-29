@@ -1,0 +1,12 @@
+# secrets: never commit
+.env
+credentials/*
+!credentials/.gitkeep
+*service-account*.json
+
+# generated
+data/
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
