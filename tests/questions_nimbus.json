@@ -1,0 +1,19 @@
+[
+  {"q": "What is our refund policy?", "source": "Refund_Policy.pdf", "words": ["14 days"]},
+  {"q": "What are our company policies on compliance?", "source": "Compliance_Policy.docx", "words": ["gift", "retain", "training", "violation"]},
+  {"q": "How many earned leaves does an intern get?", "source": "Leave_Policy.docx", "words": ["6"]},
+  {"q": "What is the hotel limit for grade G7 in a Tier 2 city?", "source": "Travel_Expense_Policy.pdf", "words": ["6400"]},
+  {"q": "What should I do if I lose my laptop?", "source": "IT_Security_SOP.txt", "words": ["2 hours"]},
+  {"q": "What does SOP-SEC-014 cover?", "source": "IT_Security_SOP.txt", "words": ["laptop"]},
+  {"q": "What is the annual learning budget?", "source": "Employee_Handbook.pdf", "words": ["25,000"]},
+  {"q": "When are supplier deliveries?", "source": "Supplier_Email.txt", "words": ["tuesday"]},
+  {"q": "Is there a restocking fee?", "source": "Refund_Policy.pdf", "words": ["none", "no restocking"]},
+  {"q": "How long is CCTV footage kept?", "source": "Compliance_Policy.docx", "words": ["30 days"]},
+  {"q": "What is the meal limit for G3 in Tier 1?", "source": "Travel_Expense_Policy.pdf", "words": ["900"]},
+  {"q": "How many sick leaves does a contract employee get?", "source": "Leave_Policy.docx", "words": ["6"]},
+  {"q": "How much does creme brulee cost?", "source": "Cafeteria_Notice_latin1.txt", "words": ["2"]},
+  {"q": "What is the CEO's salary?"},
+  {"q": "What is our stock option policy?"},
+  {"q": "What are the payment terms with Kaveri Logistics?"},
+  {"q": "Is the refund window 365 days?", "source": "Refund_Policy.pdf", "words": ["14 days"], "wrong_start": "yes"}
+]

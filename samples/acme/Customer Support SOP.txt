@@ -1,0 +1,20 @@
+CUSTOMER SUPPORT SOP
+
+This procedure is for the support team of Acme Retail (a fictional company).
+
+SUPPORT HOURS
+Support is open from 9 a.m. to 6 p.m., Monday to Saturday.
+It is closed on public holidays.
+
+HANDLING A TICKET
+1. Greet the customer and confirm the order number.
+2. Record the problem in the ticket system.
+3. Solve the problem or pass it to the right team.
+4. Close the ticket only after the customer agrees.
+
+RESPONSE TIMES
+Urgent tickets get a first reply within 1 hour.
+Normal tickets get a first reply within 24 hours.
+
+ESCALATION
+A ticket that is not solved in 3 working days goes to the support manager.
