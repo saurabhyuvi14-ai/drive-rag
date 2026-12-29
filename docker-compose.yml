@@ -1,0 +1,30 @@
+# There is no login and OpenSearch security is off, so both ports only listen on this computer (127.0.0.1).
+services:
+  app:
+    build: .
+    ports: ["127.0.0.1:8010:8010"]
+    env_file: .env
+    environment:
+      OPENSEARCH_URL: http://opensearch:9200
+      OLLAMA_URL: http://host.docker.internal:11434 # Ollama runs outside Docker, so it can use the Mac's GPU
+    extra_hosts: ["host.docker.internal:host-gateway"] # needed on Linux
+    volumes: ["./credentials:/app/credentials:ro"]
+    depends_on:
+      opensearch: { condition: service_healthy }
+
+  opensearch:
+    image: opensearchproject/opensearch:3.10.1
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+    ports: ["127.0.0.1:9200:9200"]
+    volumes: [opensearch:/usr/share/opensearch/data]
+    healthcheck:
+      test: curl -fs localhost:9200/_cluster/health
+      interval: 5s
+      retries: 24
+
+volumes:
+  opensearch:
