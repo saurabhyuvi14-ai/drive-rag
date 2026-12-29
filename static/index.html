@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drive Assistant</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <h1>Drive Assistant</h1>
+      <button id="clear" class="plain" hidden>Clear chat</button>
+      <button id="sync">Sync Drive</button>
+    </div>
+    <progress id="progress" aria-label="Sync progress" hidden></progress>
+    <p id="status" role="status"></p>
+    <details id="problems" hidden>
+      <summary></summary>
+      <ul></ul>
+    </details>
+    <details id="files" hidden>
+      <summary></summary>
+      <div class="tools"><button id="all" class="plain">Select all</button><button id="none" class="plain">Select none</button></div>
+      <div id="fileList"></div>
+    </details>
+  </header>
+
+  <main id="log" aria-live="polite"></main>
+
+  <form id="chatForm">
+    <input id="q" maxlength="500" placeholder="Ask about your documents" aria-label="Your question" autocomplete="off">
+    <button id="go">Ask</button>
+  </form>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
