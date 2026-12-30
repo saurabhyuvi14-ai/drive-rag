@@ -1,4 +1,4 @@
-# Drive Assistant: RAG over Google Drive
+# DriveProof: answers from your Google Drive, with proof
 
 Ask questions about the documents in a Google Drive folder. Answers come only from those documents and name the file they came from. If the documents don't contain the answer, the app says so.
 

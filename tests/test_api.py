@@ -132,6 +132,6 @@ def test_sync_failure_is_reported_and_can_be_retried(monkeypatch, error, text):
 
 def test_page_and_its_files_are_served():
     page = client.get("/")
-    assert page.status_code == 200 and "Drive Assistant" in page.text
+    assert page.status_code == 200 and "DriveProof" in page.text
     for path in ("/static/app.js", "/static/style.css"):
         assert path in page.text and client.get(path).status_code == 200

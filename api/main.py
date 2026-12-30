@@ -14,7 +14,7 @@ from api import jobs
 from embedding.embedder import ModelError
 from search import index
 
-app = FastAPI(title="Drive RAG", description="Ask questions about the documents in a Google Drive folder.")
+app = FastAPI(title="DriveProof", description="Ask questions about the documents in a Google Drive folder.")
 
 
 app.mount("/static", StaticFiles(directory=C.BASE_DIR / "static"), name="static")
