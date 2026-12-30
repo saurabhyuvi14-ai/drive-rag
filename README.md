@@ -10,7 +10,7 @@ Everything except Google Drive runs on your computer, with free models. No paid 
 - **Checked answers**: the model must quote its evidence, and the code checks that the quote is really in a document.
 - **Filters and cache**: search only chosen files or folders; repeated questions are answered at once.
 
-See [real questions and answers](docs/sample_outputs.md), including known mistakes.
+See [real questions and answers](docs/sample_outputs.md), including known mistakes. To learn how everything works, read the [study guide](document.md).
 
 ## Architecture
 
