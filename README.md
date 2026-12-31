@@ -1,8 +1,8 @@
 # DriveProof: answers from your Google Drive, with proof
 
-Ask questions about the documents in a Google Drive folder. Answers come only from those documents and show the exact sentence they are based on. If the documents don't contain the answer, the app says so.
+![The DriveProof home page with the connected documents and the question box](docs/home.png)
 
-![The DriveProof home page with the connected documents and the question box](docs/screenshot.png)
+Ask questions about the documents in a Google Drive folder. Answers come only from those documents and show the exact sentence they are based on. If the documents don't contain the answer, the app says so.
 
 Everything except Google Drive runs on your computer, with free models. No paid API is used.
 
