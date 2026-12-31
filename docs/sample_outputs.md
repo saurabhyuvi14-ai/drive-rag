@@ -1,6 +1,6 @@
 # Sample questions and real answers
 
-Unedited answers from `llama3.2:3b`. The `matches` and `cached` fields are left out to keep this short.
+Unedited answers from `llama3.2:3b`. The `quote`, `matches` and `cached` fields are left out to keep this short.
 All companies and documents are fictional.
 
 ## 1. Documents synced from Google Drive

@@ -1,6 +1,7 @@
 # secrets stay out of the image; docker-compose.yml passes them in when it starts
 .env
 credentials/
+data/
 
 .git/
 .venv/

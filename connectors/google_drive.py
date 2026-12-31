@@ -47,6 +47,14 @@ def _run(request):
         raise DriveError(f"Cannot reach Google Drive: {e}") from e
 
 
+def folder_info(drive, folder_id: str) -> dict:
+    """Return the folder's id, name and link. Raise DriveError if it is not shared or not a folder."""
+    f = _run(drive.files().get(fileId=folder_id, fields="id, name, mimeType, webViewLink", supportsAllDrives=True))
+    if f["mimeType"] != FOLDER:
+        raise DriveError("That link opens a file. Paste the link of a folder.")
+    return {"id": f["id"], "name": f["name"], "url": f.get("webViewLink", "")}
+
+
 def list_files(drive, folder_id: str) -> list[dict]:
     """Return supported files in the folder and its subfolders, except SKIP_FOLDERS."""
     if not folder_id:

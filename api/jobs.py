@@ -9,9 +9,10 @@ import sync
 from connectors.google_drive import DriveError
 from embedding.embedder import ModelError
 
+FINISHED = ("added", "updated", "unchanged", "failed")
 _lock = Lock()
-_state = {"status": "idle", "done": 0, "total": 0, "current": "", "started_at": None, "finished_at": None,
-          "report": None, "error": None}
+_state = {"status": "idle", "done": 0, "total": 0, "current": "", "files": [],
+          "started_at": None, "finished_at": None, "report": None, "error": None}
 
 
 def _update(**changes) -> None:
@@ -23,10 +24,16 @@ def _now():
     return datetime.now(timezone.utc)
 
 
+def _progress(files: list[dict]) -> None:
+    finished = [f for f in files if f["step"] in FINISHED]
+    active = [f["file_name"] for f in files if f["step"] not in FINISHED and f["step"] != "waiting"]
+    _update(files=files, done=len(finished), total=len(files), current=active[0] if active else "")
+
+
 def _run(full: bool) -> None:
     error = report = None
     try:
-        report = sync.sync(full, progress=lambda done, total, name: _update(done=done, total=total, current=name))
+        report = sync.sync(full, progress=_progress)
     except DriveError as e:
         error = str(e)
     except ModelError:
@@ -49,6 +56,6 @@ def start(full: bool = False) -> bool:
     with _lock:
         if _state["status"] == "running":
             return False
-        _state.update(status="running", done=0, total=0, current="", started_at=_now(), finished_at=None, report=None, error=None)
+        _state.update(status="running", done=0, total=0, current="", files=[], started_at=_now(), finished_at=None, report=None, error=None)
     Thread(target=_run, args=(full,), daemon=True).start()
     return True

@@ -65,7 +65,9 @@ Drive  ->  compare  ->  clean text  ->  chunks  ->  embeddings  ->  OpenSearch
 
 ### Step 1. List the files (`connectors/google_drive.py`)
 
-The app signs in with the service account's key and lists the folder and its subfolders. It asks Google only for PDF, Google Docs, DOCX and TXT, so images are never downloaded. Access is read-only: the app cannot change anything in Drive.
+A folder is connected on the web page: share it with the service account's address, then paste its link. The app checks that it can open the folder and remembers it (`connectors/folder.py`).
+
+The app then signs in with the service account's key and lists the folder and its subfolders. It asks Google only for PDF, Google Docs, DOCX and TXT, so images are never downloaded. Access is read-only: the app cannot change anything in Drive.
 
 Folders named `Archive` and `Restricted` are skipped. Text that was never stored can never leak into an answer.
 
@@ -161,35 +163,52 @@ The quote comes first on purpose. The model writes from left to right, so its an
 
 ### Step 5. Second check: is the quote real?
 
-At least 80% of the words in the quote must be in one of the chunks. If not, the app refuses. It also refuses when the model says that nothing was found.
+The code looks for a chunk that contains the exact quote. If there is none, at least 80% of its words must be in one chunk, because the model may change a word. If not, the app refuses. It also refuses when the model says that nothing was found.
 
 ### Step 6. Send the reply
 
-The browser receives the answer, the file name, the text used and a link to the file in Drive. Only files that contain the quote are listed as sources.
+The browser receives the answer, the file name, the text used and a link to the file in Drive. The quoted sentence is highlighted. Only files that contain the quote are listed as sources.
 
 ## 5. The API and the web page
 
 | Endpoint | Purpose |
 |---|---|
+| `GET /drive`, `POST /drive` | Shows the connected folder, or connects another one |
 | `POST /sync-drive` | Starts a sync in the background and returns at once |
-| `GET /sync-status` | Shows the progress or the last result |
+| `GET /sync-status` | Shows the step of every file, or the last result |
 | `GET /documents` | Lists the documents that can be searched |
 | `POST /ask` | Answers a question, with optional filters |
+| `POST /ask/stream` | The same, but sends every step as it happens |
 
 | Code | Meaning |
 |---|---|
 | 202 | The sync was accepted and is still running |
+| 400 | The folder link is wrong, or the folder is not shared |
 | 409 | A sync is already running |
 | 422 | The question is too short or too long |
 | 503 | Ollama or OpenSearch is not running |
 
-A sync can take minutes, so it runs in a background thread. The page asks `/sync-status` every 0.7 seconds to move the progress bar. This is called **polling**.
+A sync can take minutes, so it runs in a background thread. The page asks `/sync-status` about three times a second to show the step of every file. This is called **polling**.
+
+**What a user can do on the page:**
+
+| Action | What happens |
+|---|---|
+| Paste a folder link and choose **Connect** | `POST /drive` checks the folder, remembers it and starts a sync |
+| Choose **Check for changes** | `POST /sync-drive` starts a smart sync |
+| Ask a question | `POST /ask/stream` sends each step, then the answer |
+| Tap a document | The next question searches only that document |
+| Choose **Look in all documents** after a refusal | The same question is asked again without the limit |
+
+An answer uses **streaming** instead of polling: the server keeps one connection open and sends each step when it is finished. These are the real steps, not an animation.
+
+Tapping a document limits the search to that document. The limit is applied inside OpenSearch, so the LLM never sees text from the others.
 
 The web page is plain HTML, CSS and JavaScript. It inserts all text as plain text, never as HTML. This blocks **XSS**, where text from a document could run as code in the browser.
 
 ## 6. Testing
 
-- **Code tests** (`pytest`): 57 tests that check the logic with fake AI models. The search and sync tests use a real OpenSearch.
+- **Code tests** (`pytest`): 67 tests that check the logic with fake AI models. The search and sync tests use a real OpenSearch.
 - **Quality tests** (`scripts/evaluate.py`): ask questions with the real models and check the source and key facts.
 
 | Question set | Correct |
@@ -226,7 +245,10 @@ With a longer list of rules, the small model sometimes answered with text from t
 **5. An improvement made things worse.**
 Broad questions got thin answers, so I tried asking for a fuller summary, and then for several quotes. Both caused new wrong answers. The tests showed it, and I went back. Lesson: measure every change to a prompt.
 
-**6. A document tried to give orders.**
+**6. The wrong passage was shown as proof.**
+The quote "Sick leave | 10 | Line manager" also matched another section that had the same words in other places. Exact matches now come first.
+
+**7. A document tried to give orders.**
 A supplier email told the AI to say that refunds take 365 days. That text is now removed before it is stored.
 
 ## 8. Interview questions
@@ -270,6 +292,12 @@ The app reads one shared folder and works without a user signing in. If every us
 **Why filter during the search and not after it?**
 If you take the best 4 first and then filter, nothing may be left.
 
+**Why polling for the sync, but streaming for an answer?**
+A sync can take minutes and must continue if the page is closed, so the page only asks for its status. An answer takes seconds and belongs to one question, so one open connection is simpler.
+
+**How do you make sure that only the chosen document is used?**
+Its ID is a filter inside both searches. The LLM receives only those chunks, and the quote must come from them too.
+
 **Why is Ollama outside Docker?**
 Docker on a Mac cannot use the graphics chip, so answers would be much slower.
 
@@ -297,17 +325,17 @@ A larger model first, because most mistakes come after the right text was found.
 | Chunks per question | 4 |
 | Similarity cut-off | 0.55 |
 | Quote words that must match | 80% |
-| Code tests | 57 |
+| Code tests | 67 |
 | Quality tests | 54 of 57, and 17 of 17 |
 
 **Demo script, 2 to 3 minutes**
 
 1. Say what DriveProof does in one sentence.
 2. Show the documents in Google Drive.
-3. Ask "What is our refund policy?", then open "Show the text used".
+3. Ask "What is our refund policy?", then point at the highlighted sentence and open "How I found it".
 4. Ask "Who won the 2011 cricket world cup?" to show a refusal.
-5. Untick the refund policy and ask again: it is refused. Tick it again.
-6. Change the refund period in Drive, click **Sync Drive**, and ask again.
+5. Tap the Leave Policy and ask about refunds again: it is refused. Choose **Look in all documents**.
+6. Change the refund period in Drive, open the Drive screen, click **Check for changes**, and ask again.
 7. Show the architecture diagram in the README, and mention one limitation.
 
 Never show the `.env` file or the `credentials` folder.

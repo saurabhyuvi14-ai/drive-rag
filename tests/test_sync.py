@@ -105,3 +105,12 @@ def test_interrupted_save_is_repeated(drive, monkeypatch):
 
 def test_full_sync_processes_everything(drive):
     assert len(sync.sync(full=True)["updated"]) == 3
+
+
+def test_every_step_of_every_file_is_reported(drive):
+    drive["files"]["refund"][1] = "2026-12-29T00:00:00Z"
+    seen = []
+    sync.sync(progress=lambda files: seen.append({f["file_name"]: f["step"] for f in files}))
+    refund = list(dict.fromkeys(s["Refund_Policy.pdf"] for s in seen))
+    assert refund == ["download", "read", "embed", "save", "updated"]
+    assert seen[-1]["Board_Minutes_Locked.pdf"] == "failed" and seen[-1]["Leave_Policy.docx"] == "unchanged"
