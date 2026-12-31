@@ -2,7 +2,7 @@
 
 Ask questions about the documents in a Google Drive folder. Answers come only from those documents and show the exact sentence they are based on. If the documents don't contain the answer, the app says so.
 
-![DriveProof answering a question, with the proof highlighted in the document](docs/screenshot.png)
+![The DriveProof home page with the connected documents and the question box](docs/screenshot.png)
 
 Everything except Google Drive runs on your computer, with free models. No paid API is used.
 
